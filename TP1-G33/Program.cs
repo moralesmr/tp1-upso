@@ -100,7 +100,7 @@ namespace TP1
          *  - Afiliación(Si/No)
          */
 
-        class Jugador
+        struct Jugador
         {
             public int DNI;
             public string Nombre;
@@ -156,16 +156,21 @@ namespace TP1
                         {
                             //ACA VA ALTA DE JUGADORES
                             Console.WriteLine("Alta de jugadores");
-                            Jugador jugador1 = new Jugador();
+                            Jugador jugador;
 
+                            int dni;
                             Console.WriteLine("Ingrese el DNI del jugador:");
-                            jugador1.DNI = int.Parse(Console.ReadLine());
+                            while (!int.TryParse(Console.ReadLine(), out dni))
+                            {
+                                Console.WriteLine("Ingrese solo números:");
+                            }
+                            jugador.DNI = dni;
 
                             //VALIDACIÓN DE DNI
                             bool existe = false;
                             foreach (var j in jugadores)
                             {
-                                if (j.DNI == jugador1.DNI)
+                                if (j.DNI == jugador.DNI)
                                 {
                                     existe = true;
                                     break;
@@ -178,20 +183,25 @@ namespace TP1
                                 continue;
                             }
 
+
                             //INGRESO DE NOMBRE
                             Console.WriteLine("Ingrese el nombre del jugador:");
-                            jugador1.Nombre = Console.ReadLine();
+                            jugador.Nombre = Console.ReadLine();
 
                             //INGRESO DE APELLIDO
                             Console.WriteLine("Ingrese el apellido del jugador:");
-                            jugador1.Apellido = Console.ReadLine();
+                            jugador.Apellido = Console.ReadLine();
 
                             //INGRESO DE EDAD
                             Console.WriteLine("Ingrese la edad del jugador:");
-                            jugador1.Edad = int.Parse(Console.ReadLine());
+                            //Para que no se rompa si el usuario pone letra pusimos el TryParse
+                            while (!int.TryParse(Console.ReadLine(), out jugador.Edad))
+                            {
+                                Console.WriteLine("Ingrese una edad válida:");
+                            }
 
                             //INICIALIZAR LISTA PARA LOS EQUIPOS
-                            jugador1.Equipos = new List<string>();
+                            jugador.Equipos = new List<string>();
 
                             Console.WriteLine("Cantidad de equipos asignados:");
                             int cantidad = int.Parse(Console.ReadLine());
@@ -201,7 +211,7 @@ namespace TP1
                                 Console.Write("Ingrese el nombre del ");
                                 Console.Write("equipo " + (i + 1) + " :");
                                 string equipo = Console.ReadLine();
-                                jugador1.Equipos.Add(equipo);
+                                jugador.Equipos.Add(equipo);
                             }
 
                             //SEGURO
@@ -212,12 +222,12 @@ namespace TP1
 
                                 if (seguro == "S")
                                 {
-                                    jugador1.Seguro = true;
+                                    jugador.Seguro = true;
                                     break;
                                 }
                                 else if (seguro == "N")
                                 {
-                                    jugador1.Seguro = false;
+                                    jugador.Seguro = false;
                                     break;
                                 }
                                 else
@@ -234,12 +244,12 @@ namespace TP1
 
                                 if (afiliado == "S")
                                 {
-                                    jugador1.Afiliado = true;
+                                    jugador.Afiliado = true;
                                     break;
                                 }
                                 else if (afiliado == "N")
                                 {
-                                    jugador1.Afiliado = false;
+                                    jugador.Afiliado = false;
                                     break;
                                 }
                                 else
@@ -247,7 +257,7 @@ namespace TP1
                                     Console.WriteLine("Ingrese S o N");
                                 }
                             }
-                            jugadores.Add(jugador1);
+                            jugadores.Add(jugador);
 
                             Console.WriteLine("-------------------------");
                             Console.WriteLine("Jugador agregado correctamente");
@@ -260,35 +270,33 @@ namespace TP1
                             Console.WriteLine("Ingrese el DNI del jugador a eliminar :");
                             int dni = int.Parse(Console.ReadLine());
 
-                            Jugador jugadorAEliminar = null;
+                            int index = -1;
 
                             //BUSCAMOS JUGADOR
-                            foreach (var j in jugadores)
+                            for (int i = 0; i < jugadores.Count; i++)
                             {
-                                if (j.DNI == dni)
+                                if (jugadores[i].DNI == dni)
                                 {
-                                    jugadorAEliminar = j;
+                                    index = i;
                                     break;
                                 }
                             }
 
-                            if (jugadorAEliminar == null)
+                            if (index == -1)
                             {
                                 Console.WriteLine("-------------------------");
                                 Console.WriteLine("No se encontró ningun jugador con ese DNI");
                                 Console.WriteLine("-------------------------");
-
-                                continue;
                             }
                             else
                             {
-                                Console.WriteLine("Jugador: " + jugadorAEliminar.Nombre + jugadorAEliminar.Apellido);
+                                Console.WriteLine("Jugador: " + jugadores[index].Nombre + jugadores[index].Apellido);
                                 Console.Write("¿Seguro que querés eliminarlo? (S/N): ");
                                 string confirmacion = Console.ReadLine().ToUpper();
 
                                 if (confirmacion == "S")
                                 {
-                                    jugadores.Remove(jugadorAEliminar);
+                                    jugadores.RemoveAt(index);
                                     Console.WriteLine("Jugador eliminado correctamente");
                                 }
                                 else
@@ -307,20 +315,27 @@ namespace TP1
                             Console.WriteLine("-------------------------");
                             Console.WriteLine("Ingrese el DNI del jugador que desea modificar:");
                             int dni = int.Parse(Console.ReadLine());
-                            Jugador jugador1 = null;
+
+                            int index = -1;
 
                             //VALIDACIÓN POOR DNI                            
-                            foreach (var j in jugadores)
+                            for (int i = 0; i<jugadores.Count; i++)
                             {
-                                if (j.DNI == dni)
+                                if (jugadores[i].DNI == dni)
                                 {
-                                    jugador1 = j;
+                                    index = i;
                                     break;
                                 }
                             }
-                            if (jugador1.DNI == dni)
+                            
+                            if (index == -1)
                             {
-                                Console.WriteLine("El DNI pertenece a : " + jugador1.Nombre + " " + jugador1.Apellido);
+                                Console.WriteLine("El DNI no existe en el sistema");
+
+                            }
+                            else
+                            {
+                                Console.WriteLine("El DNI pertenece a : " + jugadores[index].Nombre + " " + jugadores[index].Apellido);
                                 Console.WriteLine("--------------------------------");
 
                                 Console.WriteLine("Desea modificarlo? S/N");
@@ -328,82 +343,92 @@ namespace TP1
 
                                 if (modificarlo == "S")
                                 {
+                                    //Esto lohicimos por que el struct no nos deja modificar directamente por lo que nos toca hacer copia del jugador a modificar
+                                    Jugador j = jugadores[index];
+
                                     Console.WriteLine("Usted ingresó a la modificación");
                                     Console.WriteLine("-------------------------");
 
                                     //INGRESO MODIFICACION DE NOMBRE
-                                    Console.WriteLine("Nombre actual: " + jugador1.Nombre);
+                                    Console.WriteLine("Nombre actual: " + j.Nombre);
                                     Console.WriteLine("--------------------------------");
                                     Console.WriteLine("Ingrese el nuevo nombre del jugador o enter si no desea modificarlo:");
                                     Console.Write("Nuevo nombre: ");
-                                    string nuevoNombre = Console.ReadLine();
+                                    string nuevoNombre = Console.ReadLine();                                   
+                                    
                                     if (!string.IsNullOrEmpty(nuevoNombre))
                                     {
-                                        jugador1.Nombre = nuevoNombre;
+                                        j.Nombre = nuevoNombre; ;
                                     }
                                     else
                                     {
                                         Console.WriteLine("El nombre no se ha modificado");
                                         Console.WriteLine("--------------------------------");
-
                                     }
 
                                     //INGRESO MODIFICACION DE APELLIDO
-                                    Console.WriteLine("Apellido actual: " + jugador1.Apellido);
+                                    Console.WriteLine("Apellido actual: " + j.Apellido);
                                     Console.WriteLine("--------------------------------");
                                     Console.WriteLine("Ingrese el nuevo apellido del jugador o enter si no desea modificarlo:");
                                     Console.Write("Nuevo apellido: ");
                                     string nuevoApellido = Console.ReadLine();
+
                                     if (!string.IsNullOrEmpty(nuevoApellido))
                                     {
-                                        jugador1.Nombre = nuevoApellido;
+                                        j.Apellido = nuevoApellido;
                                     }
                                     else
                                     {
                                         Console.WriteLine("El apellido no se ha modificado");
                                         Console.WriteLine("--------------------------------");
-
                                     }
 
                                     //INGRESO MODIFICACION DE EDAD
-                                    Console.WriteLine("Edad actual: " + jugador1.Edad);
+                                    Console.WriteLine("Edad actual: " + j.Edad);
                                     Console.WriteLine("--------------------------------");
                                     Console.WriteLine("Ingrese la nueva edad del jugador o ENTER si no desea modificarla:");
                                     Console.Write("Nueva Edad: ");
                                     string nuevaEdad = Console.ReadLine();
+                                    Console.WriteLine("--------------------------------");
+
                                     if (!string.IsNullOrEmpty(nuevaEdad))
                                     {
-                                        int edad = int.Parse(nuevaEdad);
-                                        jugador1.Edad = edad;
+                                        j.Edad = int.Parse(nuevaEdad);
                                     }
                                     else
                                     {
-                                        Console.WriteLine("No se modificó la edad");
+                                        Console.WriteLine("No se modificó la edad, ingrese un numero");
                                         Console.WriteLine("--------------------------------");
-
                                     }
 
                                     //INGRESO A MODIFICACIÓN DE EQUIPOS
                                     Console.WriteLine("Equipos asignados:");
-                                    for (int i = 0; i < jugador1.Equipos.Count(); i++)
+                                    for (int i = 0; i < j.Equipos.Count(); i++)
+
                                     {
-                                        Console.WriteLine("Equipo " + i + ": " + jugador1.Equipos[i]);
+                                        Console.WriteLine("Equipo " + i+1 + ": " + j.Equipos[i]);
                                     }
+                                    Console.WriteLine("--------------------------------");
+
                                     Console.WriteLine("Desea modificarlos? S/N");
                                     string modificar = Console.ReadLine().ToUpper();
 
                                     if (modificar == "S")
                                     {
+                                        //Esto reemplaza la lista
+                                        j.Equipos = new List<string>();
+
                                        Console.WriteLine("Cantidad de equipos a asignar: ");
                                        int cantidad = int.Parse(Console.ReadLine());
 
                                        for (int i = 0; i < cantidad; i++)
                                        {
                                            Console.Write("Ingrese el nombre del ");
-                                           Console.Write("equipo " + (i + 1) + " :");
+                                           Console.Write("equipo " + (i) + " :");
                                            string equipo = Console.ReadLine();
-                                           jugador1.Equipos.Add(equipo);
+                                           j.Equipos.Add(equipo);
                                        }
+                                        Console.WriteLine("--------------------------------");
                                     }
                                     else if (modificar == "N")
                                     {
@@ -416,20 +441,22 @@ namespace TP1
                                     }
 
                                     //SEGURO
-                                    Console.WriteLine("Seguro actual: " + jugador1.Seguro);
+                                    Console.WriteLine("Seguro actual: " + j.Seguro);
                                     Console.WriteLine("--------------------------------");
                                     Console.WriteLine("Desea modificar el seguro? S/N:");
                                     string nuevoSeguro = Console.ReadLine().ToUpper();
+
                                     if (nuevoSeguro == "S")
                                     {
-                                        jugador1.Seguro = !jugador1.Seguro;
-                                        Console.WriteLine("Seguro actual: " + jugador1.Seguro);
+                                        j.Seguro = !j.Seguro;
+                                        Console.WriteLine("Seguro actual: " + j.Seguro);
+                                        Console.WriteLine("--------------------------------");
+
                                     }
                                     else if (nuevoSeguro == "N")
                                     {
                                         Console.WriteLine("El seguro no se ha modificado");
                                         Console.WriteLine("--------------------------------");
-
                                     }
                                     else
                                     {
@@ -437,25 +464,26 @@ namespace TP1
                                     }
 
                                     //AFILIADO
-                                    Console.WriteLine("Afiliación actual: " + jugador1.Afiliado);
+                                    Console.WriteLine("Afiliación actual: " + j.Afiliado);
                                     Console.WriteLine("--------------------------------");
                                     Console.WriteLine("Desea modificar la afiliación? S/N:");
-                                    string nuevAfiliacion = Console.ReadLine().ToUpper();
-                                    if (nuevAfiliacion == "S")
-                                    {
-                                        jugador1.Afiliado = !jugador1.Afiliado;
-                                        Console.WriteLine("Seguro actual: " + jugador1.Seguro);
+                                    string nuevaAfiliacion = Console.ReadLine().ToUpper();
 
-                                    }
-                                    else if (nuevAfiliacion == "N")
+                                    if (nuevaAfiliacion == "S")
                                     {
-                                        Console.WriteLine("El seguro no se ha modificado");
+                                        j.Afiliado = !j.Afiliado;
+                                        Console.WriteLine("Afiliación actual: " + j.Afiliado);
                                         Console.WriteLine("--------------------------------");
 
                                     }
+                                    else if (nuevaAfiliacion == "N")
+                                    {
+                                        Console.WriteLine("La afiliacion no se ha modificado");
+                                        Console.WriteLine("--------------------------------");
+                                    }
                                     else
                                     {
-                                        Console.WriteLine("Ingrese S o N - No sea tonto ");
+                                        Console.WriteLine("Ingrese S o N");
                                     }
                                     continue;
                                 }
@@ -470,10 +498,7 @@ namespace TP1
                                     Console.WriteLine("Ingrese S o N - No sea tonto ");
                                 }
                             }
-                            else
-                            {
-                                Console.WriteLine("El dni:" + dni + " , no existe en el sistema.");
-                            }                                                  
+                                                
                         }
                         else if (ambjugador == "4")
                         {
@@ -507,14 +532,15 @@ namespace TP1
                 }
                 else if (opcion == "5")
                 {
-                    Console.WriteLine("Usted salió del sistema. Vuelva pronto!");
+                    Console.WriteLine("Usted salió del sistema. Vuelva pronto y ponganos un 10!");
+                    Console.WriteLine("Vuelva pronto y ponganos un 10!");
+                    Console.WriteLine("Adios!.");
                     Console.WriteLine("-------------------------");
-                    Console.Write("Adios!.");
                     break;
                 }
                 else
                 {
-                    Console.Write(opcion + " ,no es un ingreso válido.");
+                    Console.WriteLine(opcion + " ,no es un ingreso válido.");
                     Console.WriteLine("-------------------------");
                 }
 
